@@ -2,7 +2,15 @@
 
 **Recall** is a full-stack study and knowledge management platform that transforms disorganized lecture notes and raw voice recordings into structured Markdown notes and interactive Q&A flashcard decks.
 
-Originally developed in a 4-person Agile team during the **NYC Tech Talent Pipeline (TTP)** Software Engineering Residency ([TTP-Recall Organization](https://github.com/TTP-Recall)).
+---
+
+## Agile Workflow, Pull Requests & Original Repositories
+
+This monorepo consolidates the frontend and backend codebases (preserving the full commit history) originally built in a 4-person Agile team during the **NYC Tech Talent Pipeline (TTP)** Software Engineering Residency. 
+
+To view our feature branches, peer code reviews, and merged **Pull Requests**, visit the original team repositories:
+* **Frontend Repository & Pull Requests:** [TTP-Recall/recall-frontend](https://github.com/TTP-Recall/recall-frontend) | [View Closed PRs](https://github.com/TTP-Recall/recall-frontend/pulls?q=is%3Apr+is%3Aclosed)
+* **Backend Repository & Pull Requests:** [TTP-Recall/recall-backend](https://github.com/TTP-Recall/recall-backend) | [View Closed PRs](https://github.com/TTP-Recall/recall-backend/pulls?q=is%3Apr+is%3Aclosed)
 
 ---
 
@@ -26,11 +34,9 @@ Originally developed in a 4-person Agile team during the **NYC Tech Talent Pipel
 
 ## Repository Structure
 
-This monorepo combines the frontend and backend repositories from the [TTP-Recall](https://github.com/TTP-Recall) organization while preserving full commit history:
-
     Recall-/
-    ├── client/          # React frontend (from TTP-Recall/recall-frontend)
-    └── server/          # Express & PostgreSQL backend (from TTP-Recall/recall-backend)
+    ├── client/          # React frontend (merged from TTP-Recall/recall-frontend)
+    └── server/          # Express & PostgreSQL backend (merged from TTP-Recall/recall-backend)
 
 ---
 
