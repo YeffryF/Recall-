@@ -5,6 +5,7 @@ const express = require('express')
 const router = express.Router()
 const upload = multer({
   storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
 });
 
 router.post('/format', async (req, res, next) => {
@@ -38,7 +39,7 @@ router.post('/format', async (req, res, next) => {
                         * **Database Migration:** Fix schema update failure by Friday.
                         * **Point of Contact:** Reach out to Alex.`;
         
-        const ai = new GoogleGenAI({});
+        const ai = new GoogleGenAI({ apiKey: req.app.locals.geminiKey || process.env.GEMINI_API_KEY });
         const interaction = await ai.interactions.create({
             model: "gemini-3.6-flash",
             input: prompt,
@@ -53,7 +54,7 @@ router.post('/format', async (req, res, next) => {
 router.post('/transcribe', upload.single('audio'), async (req, res) => {
   // req.file.buffer contains your audio blob data
   // Pass buffer/stream to your chosen SDK (OpenAI, AssemblyAI, Deepgram)
-    const groq = new Groq();
+    const groq = new Groq({ apiKey: req.app.locals.groqKey || process.env.GROQ_API_KEY });
     const audioFile = new File(
         [req.file.buffer],
         req.file.originalname,
@@ -154,7 +155,7 @@ router.post("/flashcards", async (req, res, next) => {
       ${rawInput}
     `;
 
-    const ai = new GoogleGenAI({});
+    const ai = new GoogleGenAI({ apiKey: req.app.locals.geminiKey || process.env.GEMINI_API_KEY });
         const interaction = await ai.interactions.create({
             model: "gemini-3.6-flash",
             input: prompt,
