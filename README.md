@@ -40,33 +40,104 @@ To view our feature branches, peer code reviews, and merged **Pull Requests**, v
 
 ---
 
-## Local Setup & Installation
+## Demo
 
-### 1. Clone the repository
+Use Node.js 24 to run the demo. If you need a local copy, clone the repository first.
 
     git clone https://github.com/YeffryF/Recall-.git
     cd Recall-
 
-### 2. Backend Setup (`/server`)
+From the repository root, install the client dependencies and start the demo.
+
+    cd client
+    npm install
+    npm run demo
+
+Open http://localhost:5174/ if the browser does not open automatically. After installation, this mode works offline without the backend, PostgreSQL, Auth0, or API keys. Stop it with Ctrl+C.
+
+1. Open **HTTP Fundamentals**, edit a definition, and click **Save Changes**.
+2. Click the purple sparkles and choose **Generate Flashcards**. Flip a card, then return to the note.
+3. Show **Favorites**, search **Notes**, or click a folder in the sidebar.
+4. Click **Local demo** at the bottom of the sidebar and choose **Reset demo** to discard demo changes and restore the examples.
+
+The demo saves notes in this browser at this address. With no keys, formatting turns plain lines into bullets and flashcards use one `term: definition` per line or a sentence completion prompt.
+
+### Optional live AI
+
+Run `npm install --prefix server` once from the repository root. Create or edit `server/.env` and fill in either or both entries. Leave unused entries empty.
+
+    GEMINI_API_KEY=
+    GROQ_API_KEY=
+
+Restart `npm run demo` from `client` after editing the file. Use http://localhost:5174/ on the same computer. The demo loads the AI routes directly, so you can leave PostgreSQL, Auth0, and the full backend stopped.
+
+- With a Gemini key, **Format Notes** and **Generate Flashcards** send the current note to Gemini.
+- With a Groq key, the microphone appears. Stop recording to send the audio to Groq for transcription.
+- Each request uses the key owner's quota. Keep keys in the ignored `server/.env` file. Never put them in client code, in `.env.example`, or in Git. Anyone running their own copy supplies their own keys.
+
+## Full local setup
+
+Use this setup to run Recall with user accounts and PostgreSQL. You can skip this section if you only need the [demo](#demo).
+
+### 1. Prepare the database and environment files
+
+Start PostgreSQL locally. If the database does not exist, create it with `createdb recall_db`. The server creates missing tables at startup.
+
+From the repository root, run the following commands. The `-n` flag preserves existing files. If you already added demo keys, merge any missing settings from the examples into your existing files.
+
+    cp -n server/.env.example server/.env
+    cp -n client/.env.example client/.env
+
+| File | Local settings |
+| --- | --- |
+| [Server example](server/.env.example) | Set `PORT=8080`, `FRONTEND_URL=http://localhost:5173`, and `DATABASE_URL=postgresql://localhost:5432/recall_db`. Adjust the database URL if your PostgreSQL installation requires credentials. |
+| [Client example](client/.env.example) | Set `VITE_API_URL=http://localhost:8080`. |
+
+For formatting, flashcards, and transcription, follow the [AI key instructions](#optional-live-ai).
+
+### 2. Configure authentication
+
+Recall supports password login through an HTTP-only JWT cookie and social login through Auth0. The full app checks the Auth0 settings at startup, even when you plan to use password login.
+
+Generate a secret with the following command and save the output as `JWT_SECRET` in `server/.env`.
+
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+In Auth0, configure a single-page application and an API. Add `http://localhost:5173` to **Allowed Callback URLs**, **Allowed Logout URLs**, and **Allowed Web Origins**.
+
+| Auth0 value | `server/.env` | `client/.env` |
+| --- | --- | --- |
+| Tenant domain without `https://` | `AUTH0_DOMAIN` | `VITE_AUTH0_DOMAIN` |
+| API identifier, identical in both files | `AUTH0_AUDIENCE` | `VITE_AUTH0_AUDIENCE` |
+| Application client ID | — | `VITE_AUTH0_CLIENT_ID` |
+
+<details>
+<summary>Optional Auth0 profile fields</summary>
+
+To include email and name in access tokens, create a Post-Login Action and attach it to the Login flow. Set `AUTH0_CLAIMS_NAMESPACE` in `server/.env` to the exact namespace used in the action.
+
+```js
+exports.onExecutePostLogin = async (event, api) => {
+  const namespace = 'https://myapp.example.com'; // = AUTH0_CLAIMS_NAMESPACE
+  api.accessToken.setCustomClaim(`${namespace}/email`, event.user.email);
+  api.accessToken.setCustomClaim(`${namespace}/name`, event.user.name);
+};
+```
+
+</details>
+
+### 3. Start the app
+
+Run the backend from the repository root in one terminal.
 
     cd server
     npm install
-
-Create a `.env` file in the `server/` directory with your database and API credentials:
-
-    PORT=8080
-    DATABASE_URL=postgresql://localhost:5432/recall_db
-    GEMINI_API_KEY=your_gemini_api_key
-    GROQ_API_KEY=your_groq_api_key
-
-Start the backend server:
-
     npm start
 
-### 3. Frontend Setup (`/client`)
-
-Open a new terminal window:
+Check [server health](http://localhost:8080/check) for a response with `"status": "ok"`. In a second terminal, start the frontend from the repository root.
 
     cd client
     npm install
     npm run dev
+
+Open [Recall](http://localhost:5173/) and create an account or sign in. Restart the relevant server after changing an environment file.
