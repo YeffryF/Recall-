@@ -86,7 +86,7 @@ function handleUpdated(updatedFolder) {
               id={folder.id}
               name={folder.name}
               category="Folder"
-              noteCount={0}
+              noteCount={folder.noteCount ?? 0}
               openedAgo="—"
               onDelete={handleDelete}
               onUpdated={handleUpdated}

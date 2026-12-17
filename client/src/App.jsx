@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Routes, Route } from "react-router";
+import { demo } from "./api/request";
+import { Navigate, Routes, Route } from "react-router";
 import { useAuth0 } from "@auth0/auth0-react";
 
 import Layout from "./components/Layout";
@@ -34,6 +35,11 @@ function AuthenticatedLayout({ user, onLogout, authError, isLoading }) {
 }
 
 function App() {
+  if (demo) return <AppRoutes user={{ name: "Local demo", email: "Saved in this browser" }} />;
+  return <ConnectedApp />;
+}
+
+function ConnectedApp() {
   // The user row from OUR database.
   // null = nobody is logged in.
   const [user, setUser] = useState(null);
@@ -138,18 +144,23 @@ function App() {
     }
   }
 
+  return <AppRoutes user={user} setUser={setUser} handleLogout={handleLogout} isLoading={isLoading} authError={authError} />;
+}
+
+function AppRoutes({ user, setUser, handleLogout, isLoading, authError }) {
   return (
     <Routes>
+      <Route path="/" element={<Navigate replace to="/notes" />} />
       {/* PUBLIC ROUTES: These do NOT use Layout, so no sidebar appears. */}
 
       <Route
         path="/login"
-        element={<Login setUser={setUser} />}
+        element={demo ? <Navigate replace to="/notes" /> : <Login setUser={setUser} />}
       />
 
       <Route
         path="/signup"
-        element={<Signup setUser={setUser} />}
+        element={demo ? <Navigate replace to="/notes" /> : <Signup setUser={setUser} />}
       />
 
       {/* AUTHENTICATED APP :Everything inside this route gets the sidebar/layout. */}
@@ -165,7 +176,8 @@ function App() {
         }
       >
         <Route
-          path="/notes"
+          path="/notes/folder/:folderId" element={<Notes />} />
+        <Route path="/notes"
           element={<Notes />}
         />
 
@@ -191,7 +203,7 @@ function App() {
 
         <Route
           path="/protected"
-          element={<ProtectedPage user={user} />}
+          element={demo ? <Navigate replace to="/notes" /> : <ProtectedPage user={user} />}
         />
       </Route>
 

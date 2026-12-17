@@ -1,3 +1,4 @@
+import { demo } from "./api/request";
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -32,7 +33,9 @@ const missing = [
   .filter(([, value]) => !value)
   .map(([name]) => name);
 
-if (missing.length > 0) {
+if (demo) {
+  root.render(<BrowserRouter><App /></BrowserRouter>);
+} else if (missing.length > 0) {
   root.render(
     <div className='mx-auto max-w-lg p-8 text-left'>
       <h1 className='mb-3 text-2xl font-semibold'>Missing Auth0 settings</h1>

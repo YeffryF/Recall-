@@ -1,3 +1,5 @@
+import { resetDemo } from "@/api/demo";
+import { demo, request } from "@/api/request";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -43,13 +45,13 @@ import {
 function AppSidebar({ user, onLogout }) {
   const [folders, setFolders] = useState([]);
   const navigate = useNavigate();
-  const avatarUrl = `https://api.dicebear.com/9.x/lorelei/svg?seed=${encodeURIComponent(
+  const avatarUrl = demo ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232563eb'/%3E%3Ctext x='10' y='22' fill='white'%3ER%3C/text%3E%3C/svg%3E" : `https://api.dicebear.com/9.x/lorelei/svg?seed=${encodeURIComponent(
     user?.email || "default-user",
   )}`;
   useEffect(() => {
     const fetchFolders = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/folders", {
+        const response = await request("/api/folders", {
           credentials: "include",
         });
 
@@ -69,10 +71,12 @@ function AppSidebar({ user, onLogout }) {
     };
 
     fetchFolders();
+    window.addEventListener("foldersChanged", fetchFolders);
+    return () => window.removeEventListener("foldersChanged", fetchFolders);
   }, []);
 
   async function handleNoteCreate() {
-    const response = await fetch("http://localhost:8080/api/notes", {
+    const response = await request("/api/notes", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -240,8 +244,8 @@ function AppSidebar({ user, onLogout }) {
 
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem onClick={onLogout}>
-                    Log out
+                  <DropdownMenuItem onClick={demo ? resetDemo : onLogout}>
+                    {demo ? "Reset demo" : "Log out"}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>

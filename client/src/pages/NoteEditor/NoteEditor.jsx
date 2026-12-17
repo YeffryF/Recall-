@@ -1,3 +1,5 @@
+import { rememberDeck } from "@/api/demo";
+import { canRecord, demo, request } from "@/api/request";
 import {
   MDXEditor,
   headingsPlugin,
@@ -55,7 +57,11 @@ function NoteEditor() {
     useReactMediaRecorder({
       audio: true,
       onStop: async (blobUrl, blob) => {
-        await handleTranscription(blob);
+        try {
+          await handleTranscription(blob);
+        } catch {
+          window.alert("Transcription failed. Check the Groq key and quota.");
+        }
       },
     });
 
@@ -64,7 +70,7 @@ function NoteEditor() {
       setIsLoadingNote(true);
 
       try {
-        const response = await fetch(`http://localhost:8080/api/notes/${id}`, {
+        const response = await request(`/api/notes/${id}`, {
           credentials: "include",
         });
 
@@ -88,8 +94,11 @@ function NoteEditor() {
   }, [id]);
 
   async function handleSave() {
-    const currentContent = editorRef.current?.getMarkdown() || "";
-    const response = await fetch(`http://localhost:8080/api/notes/${id}`, {
+    await saveContent(editorRef.current?.getMarkdown() || "");
+  }
+
+  async function saveContent(currentContent) {
+    const response = await request(`/api/notes/${id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -107,7 +116,7 @@ function NoteEditor() {
   }
 
   async function handleDelete() {
-    await fetch(`http://localhost:8080/api/notes/${id}`, {
+    await request(`/api/notes/${id}`, {
       method: "DELETE",
       credentials: "include",
     });
@@ -117,8 +126,8 @@ function NoteEditor() {
 
   async function handleAssignFolder(folderId) {
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/notes/${id}/folder`,
+      const response = await request(
+        `/api/notes/${id}/folder`,
         {
           method: "PATCH",
           headers: {
@@ -140,12 +149,17 @@ function NoteEditor() {
   }
 
   async function handleAiFormat() {
+    if (demo && !editorRef.current?.getMarkdown().trim()) {
+      window.alert("Write a note first. Try one term: definition per line.");
+      return;
+    }
+    const currentContent = editorRef.current?.getMarkdown() || "";
+    setContent(currentContent);
     setIsAiLoading(true);
 
     try {
-      const currentContent = editorRef.current?.getMarkdown() || "";
 
-      const response = await fetch("http://localhost:8080/api/ai/format", {
+      const response = await request("/api/ai/format", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -158,12 +172,10 @@ function NoteEditor() {
 
       const data = await response.json();
 
-      if (data?.formattedContent) {
-        editorRef.current?.setMarkdown(data.formattedContent);
-        setContent(data.formattedContent);
-      }
-    } catch (error) {
-      console.error("Failed to format note:", error);
+      if (!data?.formattedContent) throw new Error("Empty response");
+      setContent(data.formattedContent);
+    } catch {
+      window.alert("Formatting failed. Check the Gemini key and quota.");
     } finally {
       setIsAiLoading(false);
     }
@@ -177,12 +189,17 @@ function NoteEditor() {
     }
   };
   const handleGenFlashcards = async () => {
+    if (demo && !editorRef.current?.getMarkdown().trim()) {
+      window.alert("Write a note first. Try one term: definition per line.");
+      return;
+    }
+    const currentContent = editorRef.current?.getMarkdown() || "";
+    setContent(currentContent);
     setIsAiLoading(true);
 
     try {
-      const currentContent = editorRef.current?.getMarkdown() || "";
 
-      const response = await fetch("http://localhost:8080/api/ai/flashcards", {
+      const response = await request("/api/ai/flashcards", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -195,7 +212,15 @@ function NoteEditor() {
 
       const data = await response.json();
 
-      const flashcards = JSON.parse(data.formattedContent);
+      const flashcards = JSON.parse(data.formattedContent.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+      if (!Array.isArray(flashcards) || !flashcards.length ||
+          !flashcards.every(card => typeof card?.question === "string" && typeof card?.answer === "string")) {
+        throw new Error("Invalid deck");
+      }
+      if (demo) {
+        await saveContent(currentContent);
+        rememberDeck(flashcards);
+      }
 
       setFlashcards(flashcards);
       setFlashcardsOpen(true);
@@ -203,8 +228,8 @@ function NoteEditor() {
       navigate("/note/flashcards", {
         state: { flashcards },
       });
-    } catch (error) {
-      console.error("Failed to generate flashcards:", error);
+    } catch {
+      window.alert("Could not create cards. Check your notes, Gemini key and quota.");
     } finally {
       setIsAiLoading(false);
     }
@@ -213,7 +238,7 @@ function NoteEditor() {
     const formData = new FormData();
     formData.append("audio", blob, "recording.webm");
 
-    const response = await fetch("http://localhost:8080/api/ai/transcribe", {
+    const response = await request("/api/ai/transcribe", {
       method: "POST",
       credentials: "include",
       body: formData,
@@ -294,7 +319,7 @@ function NoteEditor() {
 
                       <div className="toolbar-divider" />
 
-                      <button onClick={handleMicClick}>
+                      <button hidden={!canRecord} onClick={handleMicClick}>
                         {status === "recording" ? (
                           <LuMicOff color="green" size={25} />
                         ) : (

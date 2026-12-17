@@ -1,3 +1,4 @@
+import { request } from "@/api/request";
 import "./CreateFolder.css"
 import { FiPlus } from "react-icons/fi";
 
@@ -6,7 +7,7 @@ function CreateFolder({onCreated}) {
     async function createFolder() {
         try {
             console.log("hey")
-            const response = await fetch("http://localhost:8080/api/folders", {
+            const response = await request("/api/folders", {
                 method: "POST",
                 credentials: "include", //requires auth for fetch
                 headers: {

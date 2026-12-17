@@ -1,3 +1,5 @@
+import { demo } from "@/api/request";
+import { lastDeck } from "@/api/demo";
 import { useLocation, useNavigate } from "react-router";
 import { FlashcardArray } from "react-quizlet-flashcard";
 import "react-quizlet-flashcard/dist/index.css";
@@ -7,7 +9,7 @@ function FlashcardViewer() {
   const { state } = useLocation();
   const navigate = useNavigate();
 
-  const flashcards = state?.flashcards || [];
+  const flashcards = state?.flashcards || (demo ? lastDeck() : []);
 
   const deck = flashcards.map((card, index) => ({
     id: index + 1,

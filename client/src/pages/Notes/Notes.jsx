@@ -1,6 +1,7 @@
+import { request } from "@/api/request";
 import { useEffect, useState } from "react";
 import "./Notes.css";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import { CgFileDocument } from "react-icons/cg";
 import { CiStar } from "react-icons/ci";
 
@@ -14,12 +15,14 @@ const colors = [
 ];
 
 function Notes() {
+  const { folderId } = useParams();
+  const [search, setSearch] = useState("");
   const [notes, setNotes] = useState(null);
 
   useEffect(() => {
     async function fetchNotes() {
       try {
-        const response = await fetch("http://localhost:8080/api/notes", {
+        const response = await request("/api/notes", {
           method: "GET",
           credentials: "include",
         });
@@ -45,8 +48,8 @@ function Notes() {
     e.stopPropagation();
 
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/notes/${note.id}/favorite`,
+      const response = await request(
+        `/api/notes/${note.id}/favorite`,
         {
           method: "PATCH",
           credentials: "include",
@@ -73,14 +76,16 @@ function Notes() {
   return (
     <section>
       <div className="content-wrapper">
-        <input type="text" className="note-search" placeholder="Find note" />
+        <input type="text" className="note-search" placeholder="Find note" value={search} onChange={e => setSearch(e.target.value)} />
       </div>
 
       <hr />
 
       <div className="note-container content-wrapper">
         {notes &&
-          notes.map((note) => (
+          notes.filter(note => (!folderId || Number(note.FolderId) === Number(folderId)) &&
+            [note.title || "Untitled", note.content].join(" ").toLowerCase().includes(search.toLowerCase())
+          ).map((note) => (
             <Link
               to={`/note/${note.id}/edit`}
               key={note.id}
@@ -115,10 +120,6 @@ function Notes() {
                   <p>{note.description}</p>
                 </div>
 
-                <div className="note-tags">
-                  <span className="note-tag">#sample tag</span>
-                  <span className="note-tag">#sample tag #2</span>
-                </div>
               </div>
             </Link>
           ))}

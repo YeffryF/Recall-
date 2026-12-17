@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useState } from "react";
 import "./foldercard.css";
 import EditButton from "../EditButton/EditButton";
@@ -50,7 +51,7 @@ function FolderCard({
       </div>
 
       <div className="folder-info">
-        <h3>{name}</h3>
+        <h3><Link to={`/notes/folder/${id}`}>{name}</Link></h3>
 
         <div className="folder-meta">
           <span

@@ -1,3 +1,4 @@
+import { request } from "@/api/request";
 import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { CgFileDocument } from "react-icons/cg"
@@ -7,8 +8,8 @@ function Favorites() {
 
     useEffect(() => {
         async function fetchFavorites() {
-            const response = await fetch(
-                'http://localhost:8080/api/notes',
+            const response = await request(
+                '/api/notes',
                 {
                     method: 'GET',
                     credentials: 'include'

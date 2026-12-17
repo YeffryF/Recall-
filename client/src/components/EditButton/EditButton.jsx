@@ -1,3 +1,4 @@
+import { request } from "@/api/request";
 import { useState } from "react";
 
 function EditButton({ folderId, folderName, onUpdated }) {
@@ -15,8 +16,8 @@ function EditButton({ folderId, folderName, onUpdated }) {
     console.log("New name:", newName);
 
     try {
-        const response = await fetch(
-            `http://localhost:8080/api/folders/${folderId}`,
+        const response = await request(
+            `/api/folders/${folderId}`,
             {
                 method: "PATCH",
                 credentials: "include",
